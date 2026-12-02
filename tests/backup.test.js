@@ -23,7 +23,7 @@ test('匯出只包含本 App 的紀錄，匯入後還原', () => {
     'other-app': 'x',
   });
   const backup = buildBackup(source, new Date('2026-11-19T00:00:00Z'));
-  assert.equal(backup.app, '錢進梁家');
+  assert.equal(backup.app, 'stock-market');
   assert.deepEqual(Object.keys(backup.data).sort(), ['chia-chia-people', 'chia-chia-plans-v2', 'chia-chia-plans-v2-person2']);
 
   const { exportedAt, entries } = parseBackup(JSON.stringify(backup));
@@ -36,7 +36,7 @@ test('匯出只包含本 App 的紀錄，匯入後還原', () => {
 
 test('拒絕格式不符的檔案', () => {
   assert.throws(() => parseBackup('not json'), /不是有效的備份檔/);
-  assert.throws(() => parseBackup('{"app":"別的App","version":1,"data":{}}'), /不是「錢進梁家」的備份檔/);
+  assert.throws(() => parseBackup('{"app":"別的App","version":1,"data":{}}'), /不是「stock-market」的備份檔/);
   assert.throws(() => parseBackup('{"app":"錢進梁家","version":2,"data":{"dca-tracker-x":"1"}}'), /版本不支援/);
   assert.throws(() => parseBackup('{"app":"錢進梁家","version":1,"data":{"evil":"1","dca-tracker-x":2}}'), /沒有任何紀錄/);
 });

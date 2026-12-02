@@ -1,7 +1,8 @@
 // 資料備份與還原：把這台裝置瀏覽器中本 App 的紀錄（三位投資人的投資項目與投入、名稱、自選清單等）
 // 匯出成一個 JSON 檔，換手機或清除瀏覽資料後可再匯入還原。
 
-export const BACKUP_APP = '錢進梁家';
+export const BACKUP_APP = 'stock-market';
+const LEGACY_APPS = ['錢進梁家']; // 原網站的備份檔名稱，仍可匯入
 export const BACKUP_VERSION = 1;
 export const KEY_PREFIX = 'chia-chia'; // 本 App 在 localStorage 使用的鍵都以此開頭（與同網域的原網站分開）
 const LEGACY_PREFIX = 'dca-tracker'; // 原網站（repair-system）的鍵：匯入其備份時改成本 App 的鍵
@@ -22,7 +23,7 @@ export function buildBackup(storage, now = new Date()) {
 export function parseBackup(text) {
   let backup;
   try { backup = JSON.parse(text); } catch { throw new Error('檔案不是有效的備份檔。'); }
-  if (backup?.app !== BACKUP_APP || !backup.data || typeof backup.data !== 'object' || Array.isArray(backup.data)) {
+  if ((backup?.app !== BACKUP_APP && !LEGACY_APPS.includes(backup?.app)) || !backup.data || typeof backup.data !== 'object' || Array.isArray(backup.data)) {
     throw new Error(`這不是「${BACKUP_APP}」的備份檔。`);
   }
   if (backup.version !== BACKUP_VERSION) throw new Error('備份檔版本不支援，請更新 App 後再試。');

@@ -180,7 +180,6 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .backup-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .secondary-button { background: var(--surface); color: var(--accent); border-color: var(--accent); }
 .brand { display: inline-flex; align-items: center; gap: 10px; }
-.brand-photo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .person-actions .link-button { margin-left: 0; }
 .person-tabs button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .person-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 10px; }
