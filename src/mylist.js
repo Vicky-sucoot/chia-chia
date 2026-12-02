@@ -1,9 +1,9 @@
 'use strict';
 // 行情頁的自選清單：輸入代號或名稱加入，顯示最近一個交易日收盤價（data/quotes.json，每日自動更新）。
 (() => {
-  const KEY = 'dca-tracker-mylist';
-  const MARKET_KEY = 'dca-tracker-mylist-market';
-  const SORT_KEY = 'dca-tracker-mylist-sort';
+  const KEY = 'chia-chia-mylist';
+  const MARKET_KEY = 'chia-chia-mylist-market';
+  const SORT_KEY = 'chia-chia-mylist-sort';
   // 選單市場 → 資料中的市場代碼
   const MARKETS = { TW: ['TWSE', 'TPEx'], US: ['US'], JP: ['JP'] };
   const PLACEHOLDER = {

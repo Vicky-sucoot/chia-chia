@@ -5,15 +5,15 @@ import { parseGoal, goalProgress, allocation, monthChange, hasRecords, hasEntryI
   monthlyContribution, monthsToGoal, addMonths, yearlyReport, allocateContribution } from './insights.js';
 import { nextDividend } from './dividends.js';
 
-const STORAGE_KEY = 'dca-tracker-plans-v2';
-const SELECTED_KEY = 'dca-tracker-selected-plan';
-const LEGACY_KEY = 'dca-tracker-plans-v1';
+const STORAGE_KEY = 'chia-chia-plans-v2';
+const SELECTED_KEY = 'chia-chia-selected-plan';
+const LEGACY_KEY = 'chia-chia-plans-v1';
 // 多位投資人：各自的投資項目與投入紀錄分開儲存。第 1 位沿用原本的儲存位置，舊資料歸給第 1 位。
-const PEOPLE_KEY = 'dca-tracker-people';
+const PEOPLE_KEY = 'chia-chia-people';
 const PEOPLE_COUNT = 3;
-const GOALS_KEY = 'dca-tracker-goals';          // 存錢目標：{ '0': 金額, '1': …, family: … }
-const LAST_BACKUP_KEY = 'dca-tracker-last-backup'; // 上次匯出備份的時間
-const TARGETS_KEY = 'dca-tracker-targets'; // 目標配置：{ '0': { 標的: 百分比 }, … }
+const GOALS_KEY = 'chia-chia-goals';          // 存錢目標：{ '0': 金額, '1': …, family: … }
+const LAST_BACKUP_KEY = 'chia-chia-last-backup'; // 上次匯出備份的時間
+const TARGETS_KEY = 'chia-chia-targets'; // 目標配置：{ '0': { 標的: 百分比 }, … }
 const people = loadPeople();
 const planKey = (person = people.current) => (person === 0 ? STORAGE_KEY : `${STORAGE_KEY}-person${person + 1}`);
 const selectedKey = (person = people.current) => (person === 0 ? SELECTED_KEY : `${SELECTED_KEY}-person${person + 1}`);

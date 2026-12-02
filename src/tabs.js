@@ -1,7 +1,7 @@
 'use strict';
 // 底部選項列：一次只顯示一個頁面（定期定額、行情、外資動向、新聞情緒、觀察名單）。
 (() => {
-  const KEY = 'dca-tracker-page';
+  const KEY = 'chia-chia-page';
   const pages = [...document.querySelectorAll('.page[data-page]')];
   const tabs = [...document.querySelectorAll('.tabbar [data-page]')];
   const ids = pages.map(p => p.dataset.page);

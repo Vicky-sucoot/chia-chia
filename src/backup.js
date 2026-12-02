@@ -3,7 +3,8 @@
 
 export const BACKUP_APP = '錢進梁家';
 export const BACKUP_VERSION = 1;
-export const KEY_PREFIX = 'dca-tracker'; // 本 App 在 localStorage 使用的鍵都以此開頭
+export const KEY_PREFIX = 'chia-chia'; // 本 App 在 localStorage 使用的鍵都以此開頭（與同網域的原網站分開）
+const LEGACY_PREFIX = 'dca-tracker'; // 原網站（repair-system）的鍵：匯入其備份時改成本 App 的鍵
 
 const ownKey = key => typeof key === 'string' && key.startsWith(KEY_PREFIX);
 
@@ -25,7 +26,9 @@ export function parseBackup(text) {
     throw new Error(`這不是「${BACKUP_APP}」的備份檔。`);
   }
   if (backup.version !== BACKUP_VERSION) throw new Error('備份檔版本不支援，請更新 App 後再試。');
-  const entries = Object.entries(backup.data).filter(([key, value]) => ownKey(key) && typeof value === 'string');
+  const entries = Object.entries(backup.data)
+    .map(([key, value]) => [typeof key === 'string' && key.startsWith(LEGACY_PREFIX) ? KEY_PREFIX + key.slice(LEGACY_PREFIX.length) : key, value])
+    .filter(([key, value]) => ownKey(key) && typeof value === 'string');
   if (!entries.length) throw new Error('備份檔中沒有任何紀錄。');
   return { exportedAt: typeof backup.exportedAt === 'string' ? backup.exportedAt : null, entries };
 }

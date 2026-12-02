@@ -148,7 +148,7 @@ function renderNews() {
 
 // ---------- 今日觀察名單 ----------
 // 「加入自選」：加入行情頁的自選清單（由 mylist.js 處理），已在清單中的顯示「已在自選」
-const MYLIST_KEY = 'dca-tracker-mylist';
+const MYLIST_KEY = 'chia-chia-mylist';
 function myList() {
   try {
     const saved = JSON.parse(localStorage.getItem(MYLIST_KEY));
