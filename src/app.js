@@ -10,7 +10,7 @@ const SELECTED_KEY = 'chia-chia-selected-plan';
 const LEGACY_KEY = 'chia-chia-plans-v1';
 // 多位投資人：各自的投資項目與投入紀錄分開儲存。第 1 位沿用原本的儲存位置，舊資料歸給第 1 位。
 const PEOPLE_KEY = 'chia-chia-people';
-const PEOPLE_COUNT = 3;
+const PEOPLE_COUNT = 4;
 const GOALS_KEY = 'chia-chia-goals';          // 存錢目標：{ '0': 金額, '1': …, family: … }
 const LAST_BACKUP_KEY = 'chia-chia-last-backup'; // 上次匯出備份的時間
 const TARGETS_KEY = 'chia-chia-targets'; // 目標配置：{ '0': { 標的: 百分比 }, … }
@@ -889,7 +889,7 @@ function renderReminders() {
 }
 $('#backup-reminder-go').addEventListener('click', () => $('#backup-title').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
-// 全家合計：讀取三位投資人的紀錄分別試算，總覽為全部加總，下方列出每個人的小計。
+// 全家合計：讀取每位投資人的紀錄分別試算，總覽為全部加總，下方列出每個人的小計。
 function computeFamily() {
   return prices ? people.names.map((name, person) => {
     const list = loadPlans(person);
@@ -1035,7 +1035,7 @@ function renderPeople() {
   $('#person-rename').textContent = `修改「${name}」名稱`;
   $('#person-rename').hidden = people.family;
   $('#person-hint').textContent = people.family
-    ? '全家合計為三個人的投資組合加總，只能查看；要輸入或修改紀錄請點選個人。'
+    ? '全家合計為所有人的投資組合加總，只能查看；要輸入或修改紀錄請點選個人。'
     : '每個人的投資項目與投入紀錄分開儲存，切換後下方只顯示該人的投資組合。';
   $('#family-breakdown').hidden = !people.family;
   document.querySelectorAll('.person-only').forEach(node => { node.hidden = people.family; });
@@ -1101,7 +1101,7 @@ $('#backup-export').addEventListener('click', async () => {
   backupMessage(how === 'shared' ? `已匯出備份「${name}」，請妥善保存。` : `已下載備份「${name}」，請存到雲端硬碟或傳給自己保存。`);
   renderReminders();
 });
-// 匯出交易明細（CSV，Excel 可直接開啟）：個人模式為目前的人，全家模式為三個人
+// 匯出交易明細（CSV，Excel 可直接開啟）：個人模式為目前的人，全家模式為所有人
 $('#export-csv').addEventListener('click', async () => {
   if (!prices) { backupMessage('股價資料尚未載入，請稍後再試。', true); return; }
   const groups = people.family ? computeFamily()
@@ -1128,7 +1128,7 @@ $('#backup-file').addEventListener('change', async event => {
   let parsed;
   try { parsed = parseBackup(await file.text()); } catch (error) { backupMessage(error.message, true); return; }
   const when = parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleString('zh-TW', { hour12: false }) : '不明時間';
-  if (!window.confirm(`要匯入 ${when} 的備份嗎？\n這台裝置目前的所有紀錄（三個人的投資組合、名稱與自選清單）都會被備份內容取代。`)) {
+  if (!window.confirm(`要匯入 ${when} 的備份嗎？\n這台裝置目前的所有紀錄（所有人的投資組合、名稱與自選清單）都會被備份內容取代。`)) {
     backupMessage('已取消匯入。');
     return;
   }

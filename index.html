@@ -97,14 +97,14 @@
 
       <section class="panel backup" aria-labelledby="backup-title">
         <h2 id="backup-title">資料備份</h2>
-        <p class="hint">紀錄只存在這台裝置的瀏覽器。建議每月按「匯出備份」，把檔案存到雲端硬碟或傳給自己的 LINE；換手機或資料不見時，在新手機按「匯入備份」選擇該檔案即可還原。三個人的投資組合、名稱與自選清單會一起備份。</p>
+        <p class="hint">紀錄只存在這台裝置的瀏覽器。建議每月按「匯出備份」，把檔案存到雲端硬碟或傳給自己的 LINE；換手機或資料不見時，在新手機按「匯入備份」選擇該檔案即可還原。所有人的投資組合、名稱與自選清單會一起備份。</p>
         <div class="backup-actions">
           <button type="button" id="backup-export">匯出備份</button>
           <button type="button" id="backup-import" class="secondary-button">匯入備份</button>
           <input type="file" id="backup-file" accept=".json,application/json" hidden>
           <button type="button" id="export-csv" class="secondary-button">匯出明細（Excel）</button>
         </div>
-        <p class="hint">「匯出明細」會把目前選擇的人（選「全家」時為三個人）的買進、配息與股息再投入紀錄存成 CSV 檔，可用 Excel 或 Google 試算表開啟，方便報稅或對帳。</p>
+        <p class="hint">「匯出明細」會把目前選擇的人（選「全家」時為所有人）的買進、配息與股息再投入紀錄存成 CSV 檔，可用 Excel 或 Google 試算表開啟，方便報稅或對帳。</p>
         <p id="backup-message" class="hint" role="status" aria-live="polite"></p>
       </section>
 

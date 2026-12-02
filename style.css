@@ -158,16 +158,17 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .watch-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .watch-score { font-weight: 800; font-variant-numeric: tabular-nums; }
 /* 每位投資人的代表色：人名1 玫瑰紅、人名2 藍、人名3 綠、全家合計 沿用主色 */
-:root { --person-1: #c2416b; --person-2: #2563c9; --person-3: #2f8a4c; --person-family: var(--accent); }
+:root { --person-1: #c2416b; --person-2: #2563c9; --person-3: #2f8a4c; --person-4: #b45309; --person-family: var(--accent); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --person-1: #f08aa6; --person-2: #7aa7f0; --person-3: #6cc58a; }
+  :root:not([data-theme="light"]) { --person-1: #f08aa6; --person-2: #7aa7f0; --person-3: #6cc58a; --person-4: #f0a95a; }
 }
-:root[data-theme="dark"] { --person-1: #f08aa6; --person-2: #7aa7f0; --person-3: #6cc58a; }
+:root[data-theme="dark"] { --person-1: #f08aa6; --person-2: #7aa7f0; --person-3: #6cc58a; --person-4: #f0a95a; }
 [data-person="0"] { --person: var(--person-1); }
 [data-person="1"] { --person: var(--person-2); }
 [data-person="2"] { --person: var(--person-3); }
+[data-person="3"] { --person: var(--person-4); }
 [data-person="family"] { --person: var(--person-family); }
-.person-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.person-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; }
 .person-tabs button { padding: 6px 4px; color: var(--person); border-color: var(--person); }
 .person-tabs button[aria-pressed="true"] { color: #fff; background: var(--person); border-color: var(--person); }
 #page-dca .person-picker { border-top: 5px solid var(--person); }
