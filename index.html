@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#155e59">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="錢進梁家">
+  <meta name="description" content="0050 與 S&P 500 定期不定額紀錄：每月手動輸入投入金額，依網路股價自動累積計算庫存與獲利。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>錢進梁家</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/intel.js"></script>
+  <script defer src="./pwa.js"></script>
+  <script defer src="./src/tabs.js"></script>
+  <script defer src="./src/mylist.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="eyebrow brand"><img class="brand-photo" src="./icons/icon-192.png" alt="" width="40" height="40">錢進梁家</span>
+      <h1>定期定額</h1>
+    </header>
+    <div class="page" id="page-dca" data-page="dca" role="tabpanel" aria-label="定期定額">
+      <p class="page-intro">設定原始投入後，每月手動輸入當月投入金額並送出，依網路股價自動累積計算庫存、市值與獲利（新台幣）。</p>
+      <div id="backup-reminder" class="reminder-banner" role="status" hidden>
+        <span id="backup-reminder-text"></span>
+        <button type="button" id="backup-reminder-go" class="secondary-button">前往備份</button>
+      </div>
+      <section class="panel person-picker" aria-labelledby="person-title">
+        <h2 id="person-title" class="visually-hidden">投資人</h2>
+        <div id="person-tabs" class="segmented person-tabs" role="group" aria-label="選擇投資人"></div>
+        <div class="person-actions">
+          <button type="button" id="person-rename" class="link-button">修改名稱</button>
+          <p id="person-hint" class="hint">每個人的投資項目與投入紀錄分開儲存，切換後下方只顯示該人的投資組合。</p>
+        </div>
+        <p id="person-message" class="hint" role="status" aria-live="polite"></p>
+      </section>
+      <section class="panel" aria-labelledby="summary-title">
+        <h2 id="summary-title">投資組合總覽</h2>
+        <p id="month-reminder" class="month-reminder" role="status" hidden></p>
+        <div id="summary" class="tiles"></div>
+        <div id="goal" class="goal"></div>
+        <div id="allocation" class="allocation" hidden>
+          <div class="alloc-head"><span class="chart-title">資產配置</span><span id="alloc-total" class="hint"></span></div>
+          <div id="alloc-bar" class="alloc-bar" role="img"></div>
+          <ul id="alloc-list" class="alloc-list"></ul>
+        </div>
+        <div id="upcoming" class="upcoming" hidden>
+          <div class="alloc-head"><span class="chart-title">配息預告</span><span class="hint">依去年同期推估，實際以公司公告為準</span></div>
+          <ul id="upcoming-list" class="upcoming-list"></ul>
+        </div>
+        <details id="rebalance" class="rebalance" hidden>
+          <summary>目標配置與每月分配建議</summary>
+          <p class="hint">設定各投資項目想要的比例（合計 100%），再輸入這次要投入的總金額，按「計算」會建議各買多少，讓配置接近目標（先補足低於目標的項目）。</p>
+          <div id="target-inputs" class="target-inputs"></div>
+          <p id="target-sum" class="hint" role="status"></p>
+          <form id="rebalance-form" class="rebalance-form">
+            <label>這次要投入（新台幣）<input name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 20000"></label>
+            <button type="submit">計算</button>
+          </form>
+          <ul id="rebalance-result" class="rebalance-result" aria-live="polite"></ul>
+        </details>
+        <details id="yearly" class="yearly" hidden>
+          <summary>年度報表</summary>
+          <div class="table-wrap yearly-wide"><table id="yearly-table" class="yearly-table"></table></div>
+          <ol id="yearly-cards" class="yearly-cards"></ol>
+          <p class="hint">當年投入為持有成本的變化（買進增加、賣出依平均成本減少）；當年損益＝年底資產－年初資產－當年投入＋當年已實現損益；報酬率以「當年損益 ÷（年初資產＋當年投入的一半）」簡易估算，含配息。</p>
+        </details>
+        <div id="family-breakdown" class="table-wrap family-breakdown" hidden><table id="family-table" class="family-table"></table></div>
+        <figure class="chart-figure">
+          <figcaption><span class="chart-title">資產總值與累計投入</span>
+            <span class="legend" aria-hidden="true"><span class="key key-total"></span>資產總值<span class="key key-invested"></span>累計投入</span>
+          </figcaption>
+          <div id="chart" class="chart" role="img" aria-label="每月資產總值與累計投入走勢圖"></div>
+          <div id="tooltip" class="tooltip" hidden></div>
+        </figure>
+        <details><summary>以表格檢視每月資料</summary><div class="table-wrap"><table id="timeline-table"></table></div></details>
+      </section>
+
+      <section class="panel plan-picker person-only" aria-label="選擇投資項目">
+        <label for="plan-select">投資項目</label>
+        <select id="plan-select"></select>
+        <p class="hint">選擇要查看或輸入每月投入的項目；上方總覽為全部項目合計。</p>
+        <form id="item-form" class="mylist-form item-form">
+          <label class="visually-hidden" for="item-input">新增投資項目（台股代號或名稱）</label>
+          <input id="item-input" list="item-options" placeholder="新增投資項目：輸入台股代號或名稱，例如 2330" autocomplete="off" enterkeyhint="done">
+          <datalist id="item-options"></datalist>
+          <button type="submit">新增</button>
+        </form>
+        <p id="item-message" class="hint" role="status" aria-live="polite"></p>
+      </section>
+      <div id="plans" class="person-only"></div>
+
+      <section class="panel backup" aria-labelledby="backup-title">
+        <h2 id="backup-title">資料備份</h2>
+        <p class="hint">紀錄只存在這台裝置的瀏覽器。建議每月按「匯出備份」，把檔案存到雲端硬碟或傳給自己的 LINE；換手機或資料不見時，在新手機按「匯入備份」選擇該檔案即可還原。三個人的投資組合、名稱與自選清單會一起備份。</p>
+        <div class="backup-actions">
+          <button type="button" id="backup-export">匯出備份</button>
+          <button type="button" id="backup-import" class="secondary-button">匯入備份</button>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          <button type="button" id="export-csv" class="secondary-button">匯出明細（Excel）</button>
+        </div>
+        <p class="hint">「匯出明細」會把目前選擇的人（選「全家」時為三個人）的買進、配息與股息再投入紀錄存成 CSV 檔，可用 Excel 或 Google 試算表開啟，方便報稅或對帳。</p>
+        <p id="backup-message" class="hint" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <h2>計算方式</h2>
+        <ul class="notes">
+          <li>原始投入於原始投入日期一次買進；每月投入須輸入成交價並以該價格換算股數；原始投入有輸入成交價時亦同（VOO 以美元計），空白則用當日收盤價；每月投入依輸入的日期買進，遇假日順延至下一個交易日，皆以當日收盤價成交。每筆投入會累積到庫存中。</li>
+          <li>投入日期晚於最新股價日期（例如今天尚未收盤）時列為「待成交」，等股價更新後自動計入。</li>
+          <li>台股預設整股（零股）買進，未用完的金額不扣款；手續費＝成交金額 × 費率，不足最低手續費以最低計。</li>
+          <li>VOO 以投入當日美元匯率換算新台幣，預設可買碎股、股息預扣 30% 稅；市值以最新匯率換算。</li>
+          <li>配息依除息日持股計算；勾選「股息再投入」會於除息日買進，否則列為已領現金，並計入總報酬。</li>
+          <li>今日觀察名單由外資買賣超與新聞情緒自動評分產生，每個交易日更新（台灣時間 08:17、17:47），僅供研究參考，不構成投資建議。</li>
+          <li>外資動向來自臺灣證券交易所與證券櫃檯買賣中心「外資及陸資買賣超彙總表」，金額以最新收盤價估算；財經新聞來自鉅亨網、經濟日報、工商時報，只顯示標題與摘要。新聞情緒與外資解讀由 Claude AI 分析（未設定金鑰時改用關鍵字詞典），可能有誤，僅供參考，不構成投資建議。</li>
+          <li>0050 股價、配息與加權指數來自臺灣證券交易所，匯率、台指期夜盤與黃金來自臺灣期貨交易所，費城半導體指數來自鉅亨網，VOO 來自 Yahoo Finance；每個交易日由 GitHub Actions 自動更新兩次（台灣時間 07:17 與 14:17），點選行情卡片可開啟來源網站。試算結果僅供參考，不構成投資建議，實際成交以券商對帳單為準。</li>
+        </ul>
+      </section>
+      <footer>設定與投入紀錄只儲存在這台裝置的瀏覽器中；換手機或清除瀏覽資料前，請先「匯出備份」。</footer>
+    </div>
+
+    <div class="page" id="page-market" data-page="market" role="tabpanel" aria-label="行情">
+      <section class="panel market" aria-labelledby="market-title">
+        <div class="section-heading">
+          <div><h2 id="market-title">最新行情</h2><p id="data-status" class="hint" role="status" aria-live="polite">讀取股價資料中…</p></div>
+          <button id="reload-button" class="secondary" type="button">重新讀取</button>
+        </div>
+        <ul id="quotes" class="quotes" aria-label="最新指數與收盤價（點選開啟來源網站）"></ul>
+      </section>
+      <section class="panel" aria-labelledby="mylist-title">
+        <div class="section-heading">
+          <div><h2 id="mylist-title">自選清單</h2><p id="mylist-status" class="hint" role="status">讀取中…</p></div>
+        </div>
+        <form id="mylist-form" class="mylist-form">
+          <label class="visually-hidden" for="mylist-market">市場</label>
+          <select id="mylist-market">
+            <option value="TW">台股</option>
+            <option value="US">美股</option>
+            <option value="JP">日股</option>
+          </select>
+          <label class="visually-hidden" for="mylist-input">新增股票（代號或名稱）</label>
+          <input id="mylist-input" list="mylist-options" placeholder="輸入代號或名稱，例如 2330 或 台積電" autocomplete="off" enterkeyhint="done">
+          <datalist id="mylist-options"></datalist>
+          <button type="submit">加入</button>
+        </form>
+        <p id="mylist-message" class="hint" role="status" aria-live="polite"></p>
+        <div class="mylist-tools">
+          <label for="mylist-sort">排序</label>
+          <select id="mylist-sort">
+            <option value="custom">自訂順序</option>
+            <option value="gain">漲幅由高到低</option>
+            <option value="loss">跌幅由高到低</option>
+            <option value="code">依代號</option>
+          </select>
+          <button type="button" id="mylist-arrange" class="link-button" aria-pressed="false" hidden>調整順序</button>
+        </div>
+        <div class="table-wrap"><table id="mylist-table" class="intel-table mylist-table"></table></div>
+        <p class="hint">清單只存在這台裝置的瀏覽器中。價格為最近一個交易日的收盤價，每天自動更新；點股票名稱可開啟 Yahoo 看即時報價。台股含上市、上櫃股票與 ETF；美股含 S&amp;P 500 成分股與常見 ETF／熱門股；日股含日經 225 成分股與常見 ETF。美股、日股的報價網站禁止程式自動抓取，因此只提供代號與名稱，價格請點名稱到 Yahoo 查看。</p>
+      </section>
+    </div>
+
+    <div class="page" id="page-foreign" data-page="foreign" role="tabpanel" aria-label="外資動向">
+      <section class="panel intel" aria-labelledby="foreign-title">
+        <div class="section-heading">
+          <div><h2 id="foreign-title">外資動向</h2><p id="foreign-status" class="hint" role="status">讀取中…</p></div>
+        </div>
+        <div id="foreign-insight" class="insight" hidden></div>
+        <div class="segmented" role="group" aria-label="外資篩選">
+          <button type="button" data-foreign="streaks" aria-pressed="true">連續買超</button>
+          <button type="button" data-foreign="sell_streaks" aria-pressed="false">連續賣超</button>
+          <button type="button" data-foreign="big_buys" aria-pressed="false">單日大買</button>
+          <button type="button" data-foreign="big_sells" aria-pressed="false">單日大賣</button>
+        </div>
+        <div class="table-wrap"><table id="foreign-table" class="intel-table"></table></div>
+      </section>
+      <section class="panel intel" aria-labelledby="trust-title">
+        <div class="section-heading">
+          <div><h2 id="trust-title">投信動向</h2><p id="trust-status" class="hint" role="status">讀取中…</p></div>
+        </div>
+        <div class="segmented" role="group" aria-label="投信篩選">
+          <button type="button" data-trust="streaks" aria-pressed="true">連續買超</button>
+          <button type="button" data-trust="sell_streaks" aria-pressed="false">連續賣超</button>
+          <button type="button" data-trust="big_buys" aria-pressed="false">單日大買</button>
+          <button type="button" data-trust="big_sells" aria-pressed="false">單日大賣</button>
+        </div>
+        <div class="table-wrap"><table id="trust-table" class="intel-table"></table></div>
+      </section>
+    </div>
+
+    <div class="page" id="page-news" data-page="news" role="tabpanel" aria-label="新聞情緒">
+      <section class="panel intel" aria-labelledby="news-title">
+        <div class="section-heading">
+          <div><h2 id="news-title">財經新聞情緒</h2><p id="news-status" class="hint" role="status">讀取中…</p></div>
+        </div>
+        <div id="news-counts" class="tiles"></div>
+        <h3 class="intel-sub">相關個股</h3>
+        <ul id="news-stocks" class="chips" aria-label="新聞提及個股"></ul>
+        <div class="segmented" role="group" aria-label="新聞情緒篩選">
+          <button type="button" data-news="全部" aria-pressed="true">全部</button>
+          <button type="button" data-news="利多" aria-pressed="false">利多</button>
+          <button type="button" data-news="利空" aria-pressed="false">利空</button>
+          <button type="button" data-news="中性" aria-pressed="false">中性</button>
+        </div>
+        <ol id="news-list" class="news-list"></ol>
+      </section>
+    </div>
+
+    <div class="page" id="page-watch" data-page="watch" role="tabpanel" aria-label="觀察名單">
+      <section class="panel intel watchlist" aria-labelledby="watch-title">
+        <div class="section-heading">
+          <div><h2 id="watch-title">今日觀察名單</h2><p id="watch-status" class="hint" role="status">讀取中…</p></div>
+        </div>
+        <p class="hint">按個股右側「＋自選」可加入「行情」頁的自選清單。</p>
+        <p id="watch-message" class="hint" role="status" aria-live="polite"></p>
+        <div class="watch-columns">
+          <div>
+            <h3 class="watch-head up">建議買入<span class="hint">外資買超＋新聞利多</span></h3>
+            <ol id="watch-buy" class="watch-list"></ol>
+          </div>
+          <div>
+            <h3 class="watch-head down">建議賣出／避開<span class="hint">外資賣超＋新聞利空</span></h3>
+            <ol id="watch-sell" class="watch-list"></ol>
+          </div>
+        </div>
+        <details class="method"><summary>評分方式</summary>
+          <p class="hint">綜合分數（-100～+100）＝ 55% 外資分數 ＋ 45% 新聞分數。外資分數看今日買賣超金額（20 億元為滿分、開根號計算，5 億元約一半）與連續買／賣超天數（5 天為滿分）；新聞分數為近 3 天提及該股新聞的利多／利空平均，越新的新聞權重越高，只有一則新聞時打折。只列出外資與新聞方向一致的個股；方向相反（例如外資賣、新聞利多）視為訊號分歧，不列入。ETF／ETN 不列入，大盤指數快訊不算個股新聞，同一標題只算一次。</p>
+        </details>
+        <p id="watch-disclaimer" class="hint disclaimer"></p>
+      </section>
+    </div>
+  </main>
+  <nav class="tabbar" role="tablist" aria-label="頁面選項">
+    <button type="button" role="tab" data-page="dca" aria-selected="true"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/></svg><span>定期定額</span></button>
+    <button type="button" role="tab" data-page="market" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg><span>行情</span></button>
+    <button type="button" role="tab" data-page="foreign" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span>外資動向</span></button>
+    <button type="button" role="tab" data-page="news" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg><span>新聞情緒</span></button>
+    <button type="button" role="tab" data-page="watch" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg><span>觀察名單</span></button>
+  </nav>
+
+  <template id="plan-template">
+    <section class="panel plan">
+      <div class="section-heading"><h2 class="plan-title"></h2><span class="badge plan-currency"></span></div>
+      <p class="plan-custom-note hint" hidden>自訂項目：以你輸入的成交價與最新收盤價計算，未計入配息與分割；原始投入有金額時請填成交價。</p>
+
+      <h3>基本設定</h3>
+      <form class="plan-form">
+        <fieldset class="plan-fields">
+        <div class="grid">
+          <label>投資標的<select name="symbol"></select></label>
+          <label>原始投入日期<input name="startDate" type="date" required min="2009-01-01"></label>
+          <label>原始投入金額（新台幣）<input name="initial" type="number" required inputmode="numeric" min="0" step="1"></label>
+          <label>原始投入成交價（<span class="price-unit">NT$</span>）<input name="initialPrice" type="number" inputmode="decimal" min="0.0001" step="any" placeholder="空白＝當日收盤價"></label>
+          <label>手續費率（%）<input name="feeRate" type="number" required inputmode="decimal" min="0" max="5" step="0.0001"></label>
+          <label>最低手續費（新台幣）<input name="minFee" type="number" required inputmode="decimal" min="0" step="1"></label>
+          <label>股息預扣稅（%）<input name="dividendTax" type="number" required inputmode="decimal" min="0" max="100" step="1"></label>
+        </div>
+        <div class="checks">
+          <label class="check"><input name="wholeShares" type="checkbox">整股買進（不買碎股）</label>
+          <label class="check"><input name="reinvest" type="checkbox">股息再投入</label>
+        </div>
+        </fieldset>
+      </form>
+      <div class="plan-actions">
+        <button type="button" class="edit-button secondary">修改</button>
+        <button type="submit" class="submit-button">送出</button>
+        <span class="edit-status hint" role="status" aria-live="polite"></span>
+      </div>
+
+      <h3>每月投入</h3>
+      <form class="entry-form">
+        <div class="entry-grid">
+          <label>類型<select name="side"><option value="buy">買進</option><option value="sell">賣出</option></select></label>
+          <label>日期<input name="date" type="date" required min="2009-01-01"></label>
+          <label><span class="entry-amount-label">投入金額（新台幣）</span><input name="amount" type="number" required inputmode="numeric" min="1" step="1" placeholder="例如 8000"></label>
+          <label>成交價（<span class="entry-price-unit">NT$</span>）<input name="price" type="number" required inputmode="decimal" min="0.0001" step="any" placeholder="必填"></label>
+          <div class="entry-buttons">
+            <button type="submit" class="entry-submit">送出</button>
+            <button type="button" class="secondary-button entry-quickfill" title="日期今天、金額同上一筆、成交價帶入最新收盤價">快速帶入</button>
+            <button type="button" class="secondary entry-cancel" hidden>取消修改</button>
+          </div>
+        </div>
+        <p class="entry-status hint" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="plan-message" role="status" aria-live="polite"></p>
+      <div class="tiles plan-tiles"></div>
+
+      <h3>投入紀錄（累積）</h3>
+      <div class="table-wrap"><table class="entry-table"></table></div>
+      <details><summary>交易紀錄（含配息）</summary><div class="table-wrap"><table class="tx-table"></table></div></details>
+      <div class="plan-delete"><button type="button" class="link-button danger delete-plan">刪除此投資項目</button></div>
+    </section>
+  </template>
+</body>
+</html>
